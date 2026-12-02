@@ -1,4 +1,5 @@
-import { breakdownNumbers, FIRST_FRAME, heroSvg, scriptSvg, wrapSvg } from './art.js';
+import { breakdownNumbers, heroSvg, scriptSvg, wrapSvg } from './art.js';
+const FIRST_FRAME = 1001;
 import { renderLinks, showreelLink } from './helpers.js';
 import { renderSponsorWall } from './helpers.js';
 
