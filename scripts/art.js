@@ -19,9 +19,6 @@ import { seededRandom, langColor, escapeXml } from './helpers.js';
 // final frame, at most two infinite loops per image, no filters, system fonts, and
 // prefers-reduced-motion stops everything.
 
-import { seededRandom } from '../../lib/random';
-import { langColor } from '../adhd/art';
-import { escapeXml } from '../pulsar/art';
 
 const SERIF = "'Iowan Old Style', 'Palatino Linotype', Palatino, 'Book Antiqua', Georgia, serif";
 const MONO = "ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace";
