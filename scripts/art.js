@@ -1,24 +1,6 @@
-import { seededRandom, langColor, escapeXml } from './helpers.js';
-
 // Breakdown — animated SVG artwork: your profile as a VFX shot.
-//
-// Dedicated to Vijay Pratap Pandey, VFX compositor (https://vijayvisuals.github.io/), who helped
-// build this project. The template speaks the language of his craft.
-//
-// Hero: your year as a CG shot, shown the way artists show their work, as a breakdown. Every
-// day is a tower (as tall as that day was busy) in a city that recedes week by week toward a
-// setting sun. The city extrudes in chronological order while the timeline plays frames 1001 to
-// 1365, then the frame wipes through the render passes (wireframe, clay, normals, depth) to the
-// beauty pass, and your name is comp'd in under an anamorphic flare.
-// Comp script: your work as a node graph. The year is the background plate, featured repos are
-// Read nodes with shader-ball thumbnails, merged over it, graded and written out, plus a render
-// log of the year's numbers and your languages as a colour chart.
-// End card: the on-set reference kit (grey ball, chrome ball, colour chart) and a sign-off.
-//
-// Same rules as the other animated templates: CSS keyframes only, the un-animated state is the
-// final frame, at most two infinite loops per image, no filters, system fonts, and
-// prefers-reduced-motion stops everything.
 
+import { seededRandom, langColor, escapeXml } from './helpers.js';
 
 const SERIF = "'Iowan Old Style', 'Palatino Linotype', Palatino, 'Book Antiqua', Georgia, serif";
 const MONO = "ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace";
@@ -27,8 +9,6 @@ const EXPO = 'cubic-bezier(0.16, 1, 0.3, 1)';
 const WIPE = 'cubic-bezier(0.65, 0, 0.35, 1)';
 const REDUCED = '@media (prefers-reduced-motion: reduce) { * { animation: none !important; } }';
 
-// The two loops each image is allowed: `pulse` (opacity: aviation beacons, the flare breathing,
-// the record light) and `drift` (a small translation: clouds, glints on the water).
 const LOOPS = `@keyframes pulse{0%,100%{opacity:1}50%{opacity:.25}}
 @keyframes drift{0%,100%{transform:translate(0,0)}50%{transform:translate(14px,0)}}`;
 
@@ -43,16 +23,13 @@ export const THEMES = {
     faint: '#4a4a46',
     gold: '#c8a96e',
     blue: '#4a9eff',
-    // Wireframe viewport
     wireBg: ['#0d1015', '#0a0c10'],
     wire: '#6fb3ff',
     grid: '#2a3644',
     gridMajor: '#3c4c60',
-    // Clay
     claySky: ['#2c2e33', '#55585e'],
     clayGround: ['#5d6066', '#7a7d83'],
     clay: { t: '#e2e1dc', f: '#8b8a86', sR: '#6a6a67', sL: '#b9b8b3' },
-    // Beauty: a backlit city at dusk, the sun setting at the end of the avenue
     sky: ['#05060a', '#0d1220', '#2a2433', '#7a5634', '#e2b46e'],
     sun: '#fff1cf',
     glow: '#f0c070',
@@ -70,7 +47,6 @@ export const THEMES = {
     beacon: '#ff4a3d',
     nameFill: '#f6f2ea',
     nameShade: '#000000',
-    // Comp script
     graph: '#0e0e0e',
     dot: '#ffffff',
     dotOp: 0.06,
@@ -80,7 +56,6 @@ export const THEMES = {
     nodeText: '#f0ede8',
     wireLine: '#9a9a92',
     log: '#c8c4bb',
-    // End card
     floor: ['#141414', '#070707'],
     grey: ['#c7c5c0', '#76746f', '#2c2b29'],
   },
@@ -101,7 +76,6 @@ export const THEMES = {
     claySky: ['#e7e7e5', '#cfd0d2'],
     clayGround: ['#b9bbbf', '#d6d7da'],
     clay: { t: '#fbfaf7', f: '#c9c8c4', sR: '#aeadaa', sL: '#e6e5e1' },
-    // Beauty: a hazy morning, the sun low at the end of the avenue
     sky: ['#9fbbd6', '#c3d4e4', '#e6e9ea', '#f5ecdc', '#fff6e2'],
     sun: '#ffffff',
     glow: '#fff3d6',
@@ -134,7 +108,7 @@ export const THEMES = {
 };
 
 const MONTHS = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
-export const FIRST_FRAME = 1001; // VFX shots start at frame 1001, leaving room for handles
+export const FIRST_FRAME = 1001;
 
 const r1 = (n) => Math.round(n * 10) / 10;
 const fmt = (n) => Number(n || 0).toLocaleString('en-US');
@@ -146,11 +120,9 @@ const plural = (v, one, many = `${one}s`) => `${fmt(v)} ${v === 1 ? one : many}`
 const short = (v) => (v >= 1000 ? `${(v / 1000).toFixed(1)}k` : String(v));
 const dayMonth = (iso) => (iso ? `${iso.slice(8, 10)} ${MONTHS[Number(iso.slice(5, 7)) - 1]}` : '');
 
-// Rounds every number interpolated into a path, so the markup stays small.
 const pth = (strings, ...vals) =>
   strings.reduce((s, str, i) => s + str + (i < vals.length ? (typeof vals[i] === 'number' ? r1(vals[i]) : vals[i]) : ''), '');
 
-// One line if it fits, otherwise two lines split at the space nearest the middle.
 function balance(text, maxChars) {
   const t = String(text || '').trim().replace(/\s+/g, ' ');
   if (t.length <= maxChars) return t ? [t] : [];
@@ -160,8 +132,6 @@ function balance(text, maxChars) {
   }
   return cut < 0 ? [trunc(t, maxChars)] : [trunc(t.slice(0, cut), maxChars), trunc(t.slice(cut + 1), maxChars)];
 }
-
-// --- Colour ----------------------------------------------------------------
 
 function rgb(color) {
   const s = String(color);
@@ -191,14 +161,6 @@ const mix = (a, b, t) => {
 };
 const grey = (v) => hex([v, v, v].map((x) => x * 255));
 
-// ---------------------------------------------------------------------------
-// Numbers
-// ---------------------------------------------------------------------------
-
-/**
- * Everything the artwork reads from the profile. The last 365 days are frames 1001 to 1365, laid
- * out like the contribution calendar: 53 weeks of 7 days, Sunday first, the current week last.
- */
 export function breakdownNumbers(profile) {
   const days = (profile.contributions?.days || []).slice(-365);
   let streak = 0;
@@ -214,9 +176,8 @@ export function breakdownNumbers(profile) {
     if (d.count > 0 && (peak < 0 || d.count > days[peak].count)) peak = i;
   });
 
-  // The calendar grid: grid[week][weekday], week 52 being the current one.
   const last = days.length ? new Date(`${days[days.length - 1].date}T00:00:00Z`).getUTCDay() : 6;
-  const pad = 6 - last; // days still to come this week
+  const pad = 6 - last;
   const grid = Array.from({ length: 53 }, () => Array(7).fill(null));
   days.forEach((d, i) => {
     const k = days.length - 1 - i + pad;
@@ -245,46 +206,29 @@ export function breakdownNumbers(profile) {
   };
 }
 
-// Shot code, from the login: the way a show names its shots.
 export const shotCode = (profile) => `${String(profile.login || 'shot').replace(/[^A-Za-z0-9]/g, '').slice(0, 10).toUpperCase() || 'SHOT'}_0100`;
 
-// ---------------------------------------------------------------------------
-// The city: one tower per day, one row per week
-// ---------------------------------------------------------------------------
-
-// A one-point perspective camera above the avenue, looking down it toward the horizon.
-// World units: a lane (one weekday) is 1 wide, a week is 0.5 deep.
 const VIEW = { x0: 12, y0: 40, x1: 1188, y1: 532 };
 const CAM = { cx: 600, hy: 272, f: 560, y: 1.32, d0: 2.6, wd: 0.5, hmax: 1.12, bw: 0.34, bd: 0.17 };
 const proj = (X, Y, D) => [CAM.cx + (CAM.f * X) / D, CAM.hy + (CAM.f * (CAM.y - Y)) / D];
 const rowDepth = (w) => CAM.d0 + (52 - w) * CAM.wd;
 
-/**
- * Tower faces, grouped per week so that painting rows from far to near is a correct painter's
- * order. Inside a row every side face is painted before every top, and every top before every
- * front (fronts all lie in one plane, nearest to the camera).
- *  sR: right-facing sides (lanes left of the camera), sL: left-facing sides, t: tops, f: fronts,
- *  rim: the back edge of each roof, which catches the low sun.
- */
 function cityRows(n, seed) {
-  // Heights grow with the square root of the day's count, relative to the busiest day but never
-  // to fewer than 10, so a quiet year builds a low town instead of a skyline.
   const cap = Math.max(10, n.maxDay);
-  const FLOOR = 0.075; // storey height, in lanes
+  const FLOOR = 0.075;
   const towers = [];
   const rows = n.grid.map((week, w) => {
     const D = rowDepth(w);
     const df = D - CAM.bd;
     const db = D + CAM.bd;
     const out = { w, D, base: r1(proj(0, 0, df)[1]), sR: '', sL: '', t: '', f: '', rim: '', floors: '', lit: '', lamps: '' };
-    // Outside lanes first, the lane under the camera last.
     [0, 6, 1, 5, 2, 4, 3].forEach((lane) => {
       const day = week[lane];
       if (!day || day.count <= 0) return;
       const rand = seededRandom(`${seed}:${day.date}`);
       const h = CAM.hmax * Math.max(0.07, Math.sqrt(Math.min(1, day.count / cap)));
       const X = (lane - 3) * 1;
-      const bw = CAM.bw - rand() * 0.08; // footprints vary a little; fronts stay in one plane
+      const bw = CAM.bw - rand() * 0.08;
       const xl = X - bw;
       const xr = X + bw;
       const [fxl, fyb] = proj(xl, 0, df);
@@ -297,7 +241,6 @@ function cityRows(n, seed) {
       if (lane < 3) out.sR += pth`M${fxr} ${fyt}L${bxr} ${byt}V${byb}L${fxr} ${fyb}Z`;
       if (lane > 3) out.sL += pth`M${fxl} ${fyt}L${bxl} ${byt}V${byb}L${fxl} ${fyb}Z`;
       out.rim += pth`M${bxl} ${byt}H${bxr}`;
-      // Close to the camera, towers get storeys and, at dusk, a few lit windows.
       const storey = (CAM.f * FLOOR) / df;
       if (storey > 4.5) {
         const floors = Math.floor(h / FLOOR);
@@ -313,7 +256,6 @@ function cityRows(n, seed) {
       }
       towers.push({ w, lane, day, h, top: [r1((bxl + bxr) / 2), r1(byt)], D });
     });
-    // Street lamps along the alleys, in front of this row.
     if (out.f) {
       for (let k = -3; k <= 4; k++) {
         const [lx, ly] = proj(k - 0.5, 0, D - CAM.wd / 2);
@@ -325,21 +267,13 @@ function cityRows(n, seed) {
   return { rows, towers };
 }
 
-// One row as reusable geometry. Faces take their colours from custom properties set on each
-// <use>, so the same towers render as every pass; the details (storeys, windows, lamps, the rim of
-// light on each roof) only show where a pass sets their colours.
 function rowDef(row) {
   const el = (cls, d, extra = '') => (d ? `<path class="${cls}" d="${d}"${extra}/>` : '');
   return `<g id="r${row.w}">${el('a', row.sR)}${el('b', row.sL)}${el('t', row.t)}${el('f', row.f)}${el('l', row.floors)}${el('n', row.lit, ` stroke-width="${r1(Math.max(1, 5 / row.D))}"`)}${el('r', row.rim)}${el('s', row.lamps, ` stroke-width="${r1(Math.max(1.2, 9 / row.D))}"`)}</g>`;
 }
 
-// ---------------------------------------------------------------------------
-// 1. Hero — the shot breakdown
-// ---------------------------------------------------------------------------
-
 const PASSES = ['WIRE', 'CLAY', 'NORMALS', 'DEPTH', 'BEAUTY'];
 
-// The name is lettering placed in the scene, so every pass renders it too.
 function nameIn(pass, c, dark) {
   if (pass === 'wire') return `<use xlink:href="#nm" class="draw" fill="none" stroke="${c.wire}" stroke-width="1.1"/>`;
   if (pass === 'clay') return `<use xlink:href="#nm" fill="#000000" opacity=".22" transform="translate(0 3)"/><use xlink:href="#nm" fill="${c.clay.t}"/>`;
@@ -362,31 +296,26 @@ export function heroSvg(profile, themeName, { role }) {
   const { rows, towers } = cityRows(n, `breakdown:${profile.login}`);
   const live = rows.filter((r) => r.f);
 
-  // --- Timing. The city extrudes in date order, then each pass wipes in over the last.
-  const BUILD = 0.45; // first row starts
-  const ROW = 0.022; // per week
-  const EXT = 0.5; // each row's extrusion
+  const BUILD = 0.45;
+  const ROW = 0.022;
+  const EXT = 0.5;
   const BUILT = BUILD + 52 * ROW + EXT;
   const WIPE_T = 0.45;
   const HOLD = 0.26;
   const wipeAt = [1, 2, 3, 4].map((k) => r1((BUILT + 0.15 + (k - 1) * (WIPE_T + HOLD)) * 100) / 100);
-  const BEAUTY_T = 0.7; // the last wipe is slower
+  const BEAUTY_T = 0.7;
   const DONE = wipeAt[3] + BEAUTY_T;
   const passStart = [0, ...wipeAt];
 
-  // --- Geometry, shared by every pass.
   const defsRows = live.map(rowDef).join('');
   const city = (vars, extra = '') => `<g style="${vars}"${extra}>${live.map((r) => `<use xlink:href="#r${r.w}"/>`).join('')}</g>`;
   const v = (o) => Object.entries(o).map(([k, val]) => `--${k}:${val}`).join(';');
 
-  // Depth of each row from 0 (nearest) to 1 (farthest), and the haze that comes with it.
   const dMin = rowDepth(52);
   const dMax = rowDepth(0);
   const far = (D) => (D - dMin) / (dMax - dMin);
   const hazeAt = (D) => 0.86 * (1 - Math.exp(-(D - dMin) / 8));
 
-  // Ground lines for the wireframe viewport: lane lines converging on the vanishing point and one
-  // line per week.
   let grid = '';
   let major = '';
   for (let k = -16; k <= 16; k++) {
@@ -401,7 +330,6 @@ export function heroSvg(profile, themeName, { role }) {
     (w % 4 === 0 ? (s) => (major += s) : (s) => (grid += s))(pth`M${x0} ${y}H${x1}`);
   }
 
-  // --- Pass 1: wireframe. Hidden-line towers over the viewport grid; each row extrudes in turn.
   const wireRows = live
     .map(
       (r) =>
@@ -427,7 +355,6 @@ ${passLabel('WIRE', 'persp · 35 mm', c.wire)}
 ${gizmo(x0 + 44, y1 - 30)}
 </g>`;
 
-  // --- Pass 2: clay.
   const clayPass = `<g class="hold" style="animation-duration:${wipeAt[1] + WIPE_T}s" opacity="0"><g clip-path="url(#wp0)">
 <rect x="${x0}" y="${y0}" width="${VW}" height="${HY - y0}" fill="url(#claySky)"/>
 <rect x="${x0}" y="${HY}" width="${VW}" height="${y1 - HY}" fill="url(#clayGround)"/>
@@ -436,7 +363,6 @@ ${nameIn('clay', c, dark)}
 ${passLabel('CLAY', 'grey shader · 1 key', c.fg)}
 </g></g>`;
 
-  // --- Pass 3: normals, world space, mapped from -1..1 to 0..255.
   const normalPass = `<g class="hold" style="animation-duration:${wipeAt[2] + WIPE_T}s" opacity="0"><g clip-path="url(#wp1)">
 <rect x="${x0}" y="${y0}" width="${VW}" height="${VH}" fill="#000000"/>
 <rect x="${x0}" y="${HY}" width="${VW}" height="${y1 - HY}" fill="#80ff80"/>
@@ -445,7 +371,6 @@ ${nameIn('normals', c, dark)}
 ${passLabel('NORMALS', 'world · N.xyz', '#ffffff')}
 </g></g>`;
 
-  // --- Pass 4: depth, one grey per row (near is white).
   const depthGrey = (D) => grey(Math.pow(Math.max(0, Math.min(1, 1 - far(D))), 1.6) * 0.92 + 0.04);
   const depthRows = live.map((r) => `<use xlink:href="#r${r.w}" style="${v({ a: depthGrey(r.D), b: depthGrey(r.D), t: depthGrey(r.D), f: depthGrey(r.D) })}"/>`).join('');
   const depthPass = `<g class="hold" style="animation-duration:${wipeAt[3] + BEAUTY_T}s" opacity="0"><g clip-path="url(#wp2)">
@@ -456,12 +381,9 @@ ${nameIn('depth', c, dark)}
 ${passLabel('DEPTH', 'Z · normalised', '#ffffff')}
 </g></g>`;
 
-  // --- Pass 5: beauty.
   const beautyRows = live
     .map((r) => {
       const k = hazeAt(r.D);
-      // Roofs reflect more of the bright horizon the flatter they are seen, so they brighten
-      // with distance before the haze takes them.
       const roof = mix(c.beauty.t, c.glow, dark ? 0.12 + far(r.D) * 0.3 : 0.1);
       const front = mix(c.beauty.f, c.haze, k);
       return `<use xlink:href="#r${r.w}" style="${v({
@@ -477,7 +399,6 @@ ${passLabel('DEPTH', 'Z · normalised', '#ffffff')}
     })
     .join('');
 
-  // Aviation beacons on the tallest towers, blinking.
   const beacons = [...towers]
     .sort((a, b) => b.h - a.h)
     .slice(0, Math.min(9, Math.ceil(towers.length * 0.03)))
@@ -488,7 +409,6 @@ ${passLabel('DEPTH', 'Z · normalised', '#ffffff')}
     })
     .join('');
 
-  // Clouds: long thin streaks lit from below by the sun.
   const clouds = Array.from({ length: 7 }, (_, i) => {
     const cy = Math.round(HY - 26 - rand() * 150);
     const cx = Math.round(80 + rand() * 1040);
@@ -497,7 +417,6 @@ ${passLabel('DEPTH', 'Z · normalised', '#ffffff')}
     return `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" opacity="${r1((0.4 + rand() * 0.6) * 100) / 100}"/>`;
   }).join('');
 
-  // The causeway the city stands on, reaching to the horizon.
   const CW = 3.62;
   const [cnl, cny] = proj(-CW, 0, 1.2);
   const [cnr] = proj(CW, 0, 1.2);
@@ -506,7 +425,6 @@ ${passLabel('DEPTH', 'Z · normalised', '#ffffff')}
   const causeway = pth`M${cnl} ${cny}L${cfl} ${cfy}H${cfr}L${cnr} ${cny}Z`;
   const causewayEdge = pth`M${cnl} ${cny}L${cfl} ${cfy}H${cfr}L${cnr} ${cny}`;
 
-  // Glints on the water, either side of the city.
   let glints = '';
   for (let i = 0; i < 70; i++) {
     const D = 1.6 + rand() ** 1.6 * 40;
@@ -531,7 +449,6 @@ ${beacons}
 ${nameIn('beauty', c, dark)}
 </g>`;
 
-  // --- The wipe bars, one per pass change.
   const wipeBars = wipeAt
     .map(
       (t, i) => `<g class="bar" style="animation-delay:${t}s;animation-duration:${i === 3 ? BEAUTY_T : WIPE_T}s" opacity="0">
@@ -543,7 +460,6 @@ ${nameIn('beauty', c, dark)}
     )
     .join('');
 
-  // --- Title: the name comp'd into the sky.
   const name = profile.name || profile.login;
   const caps = name.toUpperCase();
   const len = Math.max(1, [...caps].length);
@@ -559,18 +475,15 @@ ${nameIn('beauty', c, dark)}
     )
     .join('');
 
-  // Anamorphic flare across the frame at the sun, and the streak's soft core.
   const flare = `<g class="flare"><g class="pulse" style="animation-duration:5.5s">
 <ellipse cx="${CAM.cx}" cy="${HY}" rx="${VW * 0.62}" ry="7" fill="url(#streak)" opacity="${c.flareOp}"/>
 <ellipse cx="${CAM.cx}" cy="${HY}" rx="${VW * 0.34}" ry="1.6" fill="url(#streakCore)"/>
 </g></g>`;
 
-  // --- Chrome: top bar with the pass tabs, bottom bar with the timeline.
   const TABX = [512, 562, 615, 680, 742];
   const tabs = PASSES.map((p, i) => {
     const a = passStart[i];
     const b = i < 4 ? passStart[i + 1] + (i === 3 ? BEAUTY_T : WIPE_T) * 0.5 : null;
-    // Each tab lights up while its pass is on screen; BEAUTY rests lit.
     const anim = i < 4 ? `class="tabOn" style="animation-delay:${r1(a * 100) / 100}s;animation-duration:${r1((b - a) * 100) / 100}s"` : `class="tabWait" style="animation-duration:${r1((wipeAt[3] + BEAUTY_T * 0.5) * 100) / 100}s"`;
     return `<text ${anim} x="${TABX[i]}" y="25" text-anchor="middle" fill="${i === 4 ? c.gold : c.muted}">${p}</text>`;
   }).join('');
@@ -584,7 +497,6 @@ ${nameIn('beauty', c, dark)}
     })
     .join('');
 
-  // Timeline: one frame per day, bar height by count; the playhead runs the year as it builds.
   const T0 = 72;
   const T1 = 1128;
   const tx = (i) => T0 + ((T1 - T0) * i) / Math.max(1, n.frames - 1);
@@ -606,14 +518,12 @@ ${nameIn('beauty', c, dark)}
     ? `<path d="M${r1(tx(n.peak.index))} 538l4 4l-4 4l-4 -4z" fill="${c.gold}"/><text x="${r1(tx(n.peak.index) + (tx(n.peak.index) > 1000 ? -8 : 8))}" y="545" text-anchor="${tx(n.peak.index) > 1000 ? 'end' : 'start'}" font-size="8" letter-spacing="1" fill="${c.gold}">PEAK · ${dayMonth(n.peak.date)} · ${plural(n.peak.count, 'CONTRIBUTION', 'CONTRIBUTIONS')}</text>`
     : '';
 
-  // Frame counter that rolls with the playhead.
   const counter = frameCounter(lastFrame, 1176, 25, 11, c.fg);
 
   const css = `
 .ext{animation:ext ${EXT}s ${EXPO} both}
 .hold{animation-name:show;animation-timing-function:step-end;animation-fill-mode:both}
 .wipe{transform-box:fill-box;transform-origin:left center;animation-name:wipe;animation-timing-function:${WIPE};animation-fill-mode:both;animation-duration:${WIPE_T}s}
-/* no fill: the bar is invisible before and after its sweep */
 .bar{animation-name:bar;animation-timing-function:${WIPE}}
 .tabOn{animation-name:tabOn;animation-timing-function:step-end;animation-fill-mode:forwards}
 .tabWait{animation:tabWait step-end both}
@@ -729,14 +639,9 @@ ${REDUCED}`;
 </svg>`;
 }
 
-// ---------------------------------------------------------------------------
-// 2. Comp script — your work as a node graph
-// ---------------------------------------------------------------------------
-
-// A material-preview thumbnail: a primitive in the repo's language colour, on a studio backdrop.
 function shaderBall(kind, color, x, y, w, h, uid, c, dark) {
   const cx = x + w / 2;
-  const fy = y + h * 0.8; // floor line
+  const fy = y + h * 0.8;
   const lit = mix(color, '#ffffff', 0.55);
   const shade = mix(color, '#000000', dark ? 0.7 : 0.55);
   const grad = `<radialGradient id="mt${uid}" cx="38%" cy="30%" r="75%"><stop offset="0" stop-color="${lit}"/><stop offset=".45" stop-color="${color}"/><stop offset="1" stop-color="${shade}"/></radialGradient>`;
@@ -752,7 +657,6 @@ function shaderBall(kind, color, x, y, w, h, uid, c, dark) {
     shape = `<path d="${pth`M${cx - 13} ${fy - 30}V${fy - 3}a13 4 0 0 0 26 0V${fy - 30}z`}" fill="url(#mtc${uid})"/><ellipse cx="${cx}" cy="${r1(fy - 30)}" rx="13" ry="4" fill="${lit}"/>`;
     shape = `<linearGradient id="mtc${uid}"><stop offset="0" stop-color="${mix(color, '#000000', 0.2)}"/><stop offset=".3" stop-color="${lit}"/><stop offset=".55" stop-color="${color}"/><stop offset="1" stop-color="${shade}"/></linearGradient>${shape}`;
   } else {
-    // A small teapot, the oldest test object in computer graphics.
     const ty = fy - 13;
     shape = `<g transform="translate(${cx - 2} ${r1(ty)})" fill="url(#mt${uid})"><path d="M-12 -2c-9 -3 -11 9 -2 9" fill="none" stroke="${color}" stroke-width="2.6"/><path d="M11 3c7 0 8 -9 13 -12l1.6 1.4c-4 4 -5 13 -14 13z"/><ellipse cy="1" rx="14" ry="11"/><ellipse cy="-9.5" rx="8" ry="2.4" fill="${lit}"/><circle cy="-12.4" r="2" fill="${lit}"/></g>${spec(cx - 8, ty - 5, 2.2)}`;
   }
@@ -774,15 +678,13 @@ export function scriptSvg(profile, themeName, { toolkit }) {
   const langs = (profile.languages || []).slice(0, 6);
   let defs = '';
 
-  // --- Layout: the B pipe runs left to right; repos come in from above and below as A inputs.
   const PY = 236;
-  const PANEL = 412; // the render log and colour chart start here
+  const PANEL = 412;
   const PLATE = { x: 40, w: 124 };
   const OUT = { grade: 806, write: 936, viewer: 1086 };
   const mx = featured.map((_, i) => Math.round(300 + (390 * (i + 0.5)) / featured.length));
-  const at = (k) => r1(0.35 + k * 0.16); // when node k of the flow appears
+  const at = (k) => r1(0.35 + k * 0.16);
 
-  // Read node: postage stamp on top, then the name and a line of metadata.
   const readNode = (x, y, label, sub, stampSvg, k) => `<g class="pop" style="animation-delay:${at(k)}s">
 <rect x="${x + 2}" y="${y + 3}" width="124" height="102" rx="5" fill="#000000" opacity="${dark ? 0.5 : 0.12}"/>
 <rect x="${x}" y="${y}" width="124" height="102" rx="5" fill="${c.node.read}"/>
@@ -798,7 +700,6 @@ ${sub ? `<text x="${x + 62}" y="${y + 93}" text-anchor="middle" font-family="${M
 </g>`;
   const arrow = (x, y, dir) => (dir === 'right' ? pth`M${x} ${y}l-7 -4v8z` : dir === 'down' ? pth`M${x} ${y}l-4 -7h8z` : pth`M${x} ${y}l-4 7h8z`);
 
-  // The plate: the hero's sunset in miniature, the last 26 weeks as a skyline.
   const weeks = n.grid.slice(-26).map((wk) => wk.reduce((s, d) => s + (d?.count || 0), 0));
   const wmax = Math.max(40, ...weeks);
   const px0 = PLATE.x + 4;
@@ -830,7 +731,6 @@ ${sub ? `<text x="${x + 62}" y="${y + 93}" text-anchor="middle" font-family="${M
     const metaText = [repo.language, repo.stars ? `★ ${short(repo.stars)}` : ''].filter(Boolean).join(' · ');
     nodes += readNode(x - 62, ry, repo.name, metaText, ball.svg, k);
     nodes += smallNode(x - 30, 60, c.node.merge, 'over', '', k);
-    // A input, from the Read node into the merge.
     const ay0 = up ? ry + 102 : ry;
     const ay1 = up ? PY - 15 : PY + 15;
     wires += `<path class="wireIn" pathLength="1" style="animation-delay:${at(k)}s" d="M${x} ${ay0}V${ay1 + (up ? -7 : 7)}"/>`;
@@ -839,7 +739,6 @@ ${sub ? `<text x="${x + 62}" y="${y + 93}" text-anchor="middle" font-family="${M
     prev = x + 30;
   });
   const kG = featured.length + 1;
-  // No featured work yet: an empty input, waiting for one.
   if (!featured.length) {
     nodes += `<g class="pop" style="animation-delay:${at(1)}s" fill="none" stroke="${c.muted}" stroke-opacity=".7" stroke-dasharray="4 4">
 <rect x="418" y="${PY - 144}" width="124" height="102" rx="5"/><path d="M480 ${PY - 42}V${PY - 8}"/><circle cx="480" cy="${PY}" r="6"/>
@@ -859,17 +758,14 @@ ${sub ? `<text x="${x + 62}" y="${y + 93}" text-anchor="middle" font-family="${M
   nodes += smallNode(OUT.viewer, 84, c.node.view, 'Viewer', '', kG + 2);
   meta += `<text class="pop" style="animation-delay:${at(kG)}s" x="${OUT.grade + 46}" y="${PY + 32}" text-anchor="middle" font-family="${MONO}" font-size="9.5" fill="${c.muted}">gain ×${(1 + Math.log10(1 + n.followers) / 4).toFixed(2)}</text>`;
   meta += `<text class="pop" style="animation-delay:${at(kG + 1)}s" x="${OUT.write + 56}" y="${PY + 32}" text-anchor="middle" font-family="${MONO}" font-size="9.5" fill="${c.muted}">${escapeXml(`${shot.toLowerCase()}_${ver}.exr`)}</text>`;
-  // Rendering indicator on the Write node, and the viewer showing the final frame.
   nodes += `<g class="pop" style="animation-delay:${at(kG + 1)}s"><circle class="pulse" style="animation-duration:1.4s" cx="${OUT.write + 100}" cy="${PY}" r="3" fill="${c.gold}"/></g>`;
 
-  // Backdrops, the way artists group a script.
   const backdrops = `<g class="boot" font-family="${MONO}" font-size="11" font-weight="700" letter-spacing="2">
 ${featured.length ? `<rect x="196" y="50" width="${OUT.grade - 220}" height="${PANEL - 62}" rx="8" fill="${c.gold}" opacity="${dark ? 0.06 : 0.08}"/><text x="212" y="72" fill="${c.gold}" fill-opacity=".85">SELECTED WORK</text>` : ''}
 <rect x="${OUT.grade - 14}" y="50" width="${W - OUT.grade - 10}" height="${PANEL - 62}" rx="8" fill="${c.blue}" opacity="${dark ? 0.06 : 0.07}"/><text x="${OUT.grade}" y="72" fill="${c.blue}" fill-opacity=".85">OUTPUT</text>
 <text x="${PLATE.x}" y="72" fill="${c.muted}">THE YEAR</text>
 </g>`;
 
-  // --- Render log, typed out line by line.
   const LOG = { x: 40, y: PANEL + 50, lh: 22 };
   const lines = [
     ['render', `frames ${FIRST_FRAME}–${FIRST_FRAME + n.frames - 1}, one per day`],
@@ -893,7 +789,6 @@ ${featured.length ? `<rect x="196" y="50" width="${OUT.grade - 220}" height="${P
     }`;
   });
 
-  // --- Colour chart: your languages, over a grey ramp, the way a reference chart is laid out.
   const CH = { x: 676, y: PANEL + 44 };
   const pw = 78;
   const patches = langs.length
@@ -973,11 +868,6 @@ ${REDUCED}`;
 </svg>`;
 }
 
-// ---------------------------------------------------------------------------
-// 3. End card — the reference kit and a sign-off
-// ---------------------------------------------------------------------------
-
-// A generic 24-patch reference chart: naturals, brights, primaries and a grey ramp.
 const CHART = [
   ['#735244', '#c29682', '#627a9d', '#576c43', '#8580b1', '#67bdaa'],
   ['#d67e2c', '#505ba6', '#c15a63', '#5e3c6c', '#9dbc40', '#e0a32e'],
@@ -993,15 +883,13 @@ export function wrapSvg(profile, themeName, { signoff, reel }) {
   const W = 1200;
   const H = 300;
   const n = breakdownNumbers(profile);
-  const FLOOR = 214; // where the cyc wall turns into the floor
+  const FLOOR = 214;
   const R = 44;
-  const G = { x: 156, y: 118 }; // grey ball
-  const C = { x: 268, y: 118 }; // chrome ball
+  const G = { x: 156, y: 118 };
+  const C = { x: 268, y: 118 };
   const name = profile.name || profile.login;
   const link = reel ? `▶ REEL  ${linkLabel(reel)}` : profile.website ? linkLabel(profile.website) : `github.com/${profile.login}`;
 
-  // The chrome ball reflects the shot's sunset: sky, horizon, sun, a sliver of the city, and the
-  // studio behind the camera at the bottom.
   const env = `<g class="drift" style="animation-duration:16s">
 <rect x="${C.x - 70}" y="${C.y - R}" width="140" height="${R + 6}" fill="url(#ballSky)"/>
 <path d="${pth`M${C.x - 70} ${C.y + 6}Q${C.x} ${C.y + 22} ${C.x + 70} ${C.y + 6}V${C.y + R}H${C.x - 70}Z`}" fill="url(#ballGround)"/>
@@ -1076,7 +964,6 @@ ${REDUCED}`;
   <rect width="${W}" height="${FLOOR}" fill="url(#wall)"/>
   <rect y="${FLOOR}" width="${W}" height="${H - FLOOR}" fill="url(#floor)"/>
   <ellipse class="lightOn" cx="300" cy="${FLOOR}" rx="420" ry="190" fill="url(#key)"/>
-  <!-- the ball rig: one stand, a crossbar, a ball on each end -->
   <g class="boot">
     <ellipse cx="212" cy="${FLOOR + 50}" rx="64" ry="7" fill="url(#shadow)"/>
     <path d="M212 ${FLOOR + 48}V${G.y + R + 22}M${G.x} ${G.y + R + 22}H${C.x}M${G.x} ${G.y + R + 22}V${G.y + R}M${C.x} ${G.y + R + 22}V${C.y + R}M196 ${FLOOR + 50}l16 -10l16 10" fill="none" stroke="${dark ? '#3a3936' : '#8e8a82'}" stroke-width="3" stroke-linecap="round"/>
@@ -1092,7 +979,6 @@ ${REDUCED}`;
     <ellipse class="lightOn" cx="${C.x - 15}" cy="${C.y - 21}" rx="7" ry="4.5" fill="#ffffff" opacity=".9" transform="rotate(-30 ${C.x - 15} ${C.y - 21})"/>
   </g>
   <circle cx="${C.x}" cy="${C.y}" r="${R - 0.5}" fill="none" stroke="#ffffff" stroke-opacity="${dark ? 0.18 : 0.4}"/>
-  <!-- the colour chart, standing on the floor -->
   <g class="boot">
     <ellipse cx="${CX0 + chartW / 2}" cy="${FLOOR + 50}" rx="${chartW / 2 + 12}" ry="6" fill="url(#shadow)"/>
     <path d="${pth`M${CX0 + 30} ${CY0 + chartH}L${CX0 + 22} ${FLOOR + 48}M${CX0 + chartW - 30} ${CY0 + chartH}L${CX0 + chartW - 22} ${FLOOR + 48}`}" stroke="${dark ? '#3a3936' : '#8e8a82'}" stroke-width="3" stroke-linecap="round"/>
@@ -1104,7 +990,6 @@ ${REDUCED}`;
     <text x="${C.x}" y="${FLOOR + 74}">CHROME</text>
     <text x="${CX0 + chartW / 2}" y="${FLOOR + 74}">COLOUR REFERENCE</text>
   </g>
-  <!-- sign-off -->
   <g font-family="${SERIF}" font-size="40" font-style="italic" fill="${c.fg}">
     ${signLines.map((l, i) => `<text class="rise" style="animation-delay:${r1((1.2 + i * 0.12) * 100) / 100}s" x="${SX}" y="${sy0 + i * 46}">${escapeXml(l)}</text>`).join('')}
   </g>
@@ -1124,8 +1009,6 @@ ${REDUCED}`;
 </svg>`;
 }
 
-// Rolling frame counter: right-aligned digits that spin from frame 1001 to the last frame. Each
-// digit turns as many times as it really would, folded into a strip of four laps.
 function frameCounter(value, xRight, baseline, size, fill) {
   const str = String(value);
   const from = String(FIRST_FRAME).padStart(str.length, '0');
