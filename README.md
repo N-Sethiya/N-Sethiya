@@ -13,7 +13,7 @@
 <p align="center">
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="./assets/breakdown-script-dark.svg">
-  <img alt="Comp script: the last year is the background plate, frames 1001 to 1365, with N-Sethiya merged over it, then graded, written out as v001 and viewed. Render log: 21 contributions on 1 active days, longest streak 1 day, longest break 358 days, peak day December 2 with 21, 0 followers, 0 stars, on GitHub since 2026. Languages: JavaScript 100%." src="./assets/breakdown-script-light.svg" width="100%">
+  <img alt="Comp script: the last year is the background plate, frames 1001 to 1365, with N-Sethiya merged over it, then graded, written out as v001 and viewed. Render log: 21 contributions on 1 active days, longest streak 1 day, longest break 357 days, peak day December 2 with 21, 0 followers, 0 stars, on GitHub since 2026. Languages: JavaScript 100%." src="./assets/breakdown-script-light.svg" width="100%">
 </picture>
 </p>
 
